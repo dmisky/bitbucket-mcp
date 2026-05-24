@@ -1,0 +1,50 @@
+{
+  "name": "label_check",
+  "description": "Add a comment showing label statuses for Jira tickets.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "tickets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ticket": {
+              "type": "string",
+              "description": "The Jira ticket ID, e.g. ABC-1"
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of labels found"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "WARN",
+                "FAIL"
+              ],
+              "description": "The status of the labels"
+            },
+            "comment": {
+              "type": "string",
+              "description": "Brief comment describing the problem if any"
+            }
+          },
+          "required": [
+            "ticket",
+            "labels",
+            "status"
+          ]
+        }
+      }
+    },
+    "required": [
+      "tickets"
+    ]
+  },
+  "template": "| Ticket | Labels | Status | Comment |\n|--------|--------|--------|---------|\n{% for t in tickets %}| [{{ t.ticket }}]({{ jira_base_url }}/browse/{{ t.ticket }}) | {{ t.labels | join(', ') }} | {% if t.status == 'OK' %}✅ OK{% elif t.status == 'WARN' %}⚠️ WARN{% else %}❌ FAIL{% endif %} | {% if t.status != 'OK' %}{{ t.comment if t.comment else '' }}{% endif %} |\n{% endfor %}"
+}

@@ -1,0 +1,40 @@
+{
+    "name": "coverage_report",
+    "description": "Add a comment showing test coverage for tickets.",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "reports": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "ticket": {
+                            "type": "string",
+                            "description": "The ticket ID, e.g. ABC-1"
+                        },
+                        "covered": {
+                            "type": "boolean",
+                            "description": "Whether all steps are covered"
+                        },
+                        "uncovered_steps": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer"
+                            },
+                            "description": "List of step numbers that are not covered, if covered is false"
+                        }
+                    },
+                    "required": [
+                        "ticket",
+                        "covered"
+                    ]
+                }
+            }
+        },
+        "required": [
+            "reports"
+        ]
+    },
+    "template": "Coverage report:\n{% for r in reports %}[{{ r.ticket }}]({{ jira_base_url }}/browse/{{ r.ticket }}) - {% if r.covered %}all steps covered{% else %}steps {{ r.uncovered_steps | join(',') }} are not covered{% endif %}\n{% endfor %}"
+}

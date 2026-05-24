@@ -88,3 +88,17 @@ class BitbucketClient:
             response = await client.get(url, headers=self.headers)
             response.raise_for_status()
             return response.json()
+
+    async def add_pr_comment(self, project_key: str, repo_slug: str, pr_id: int, text: str) -> Dict[str, Any]:
+        """
+        Add a comment to a specific PR.
+        Path: /rest/api/1.0/projects/{projectKey}/repos/{repositorySlug}/pull-requests/{pullRequestId}/comments
+        """
+        url = f"{self.base_url}/rest/api/1.0/projects/{project_key}/repos/{repo_slug}/pull-requests/{pr_id}/comments"
+        
+        payload = {"text": text}
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url, headers=self.headers, json=payload)
+            response.raise_for_status()
+            return response.json()
+
